@@ -1,23 +1,19 @@
 import React from 'react';
-import { Mail, Phone, MapPin, Clock, ArrowUp, Calculator, Shield } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, ArrowUp, Calculator } from 'lucide-react';
 import { BrandLogo, BrandWatermark } from './BrandLogo';
-import { copy } from '../i18n';
+import { useSiteCopy, handleFoilCardMove } from '../hooks/useContent';
 import type { Lang, SiteSettings } from '../types';
 
 interface ContactsFooterProps {
   lang: Lang;
   settings: SiteSettings;
-  onOpenAdmin: () => void;
 }
 
-export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
-  lang,
-  settings,
-  onOpenAdmin,
-}) => {
-  const tc = copy[lang].contacts;
-  const tf = copy[lang].footer;
-  const nav = copy[lang].nav;
+export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({ lang, settings }) => {
+  const siteCopy = useSiteCopy(lang, settings);
+  const tc = siteCopy.contacts;
+  const tf = siteCopy.footer;
+  const nav = siteCopy.nav;
 
   const phone = settings.phone || '+38 068 397-74-82';
   const email = settings.email || 'poligrafof@gmail.com';
@@ -34,10 +30,10 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
 
   return (
     <>
-      {/* DNPA-Inspired Staggered White Contact Cards with Subtle P Watermarks */}
-      <section id="contacts" className="bg-[#F3F6F9] text-[#0D141C] pt-10 pb-24">
+      {/* Staggered Luxury White Contact Cards with Subtle P Watermarks */}
+      <section id="contacts" className="bg-[#F3F6F9] text-[#0D141C] pt-12 pb-24">
         <div className="max-w-[1440px] mx-auto px-6 md:px-14 lg:px-20">
-          <h2 className="heading-display text-3xl sm:text-4xl uppercase mb-12">
+          <h2 className="heading-display text-3xl sm:text-4xl lg:text-[44px] uppercase mb-12">
             <span className="font-light text-[#2A3748]">{tc.titleLight}</span>{' '}
             <span className="font-bold">{tc.titleBold}</span>
           </h2>
@@ -46,7 +42,8 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
             {/* Email Card */}
             <a
               href={`mailto:${email}`}
-              className="relative bg-white p-8 border border-[#E2E8F0] hover:border-[#00B8D9] transition-colors overflow-hidden group flex items-center gap-5"
+              onMouseMove={handleFoilCardMove}
+              className="pp-foil-card relative bg-white p-8 border border-[#E2E8F0] overflow-hidden group flex items-center gap-5"
             >
               <BrandWatermark dark={false} className="absolute -right-8 -top-8 w-36 h-36" />
               <div className="w-14 h-14 rounded-full border border-[#00B8D9]/40 group-hover:bg-[#00B8D9] group-hover:text-white flex items-center justify-center text-[#2A92A9] shrink-0 transition-colors">
@@ -63,7 +60,8 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
             {/* Phone Card */}
             <a
               href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-              className="relative bg-white p-8 border border-[#E2E8F0] hover:border-[#00B8D9] transition-colors overflow-hidden group flex items-center gap-5 lg:translate-y-4"
+              onMouseMove={handleFoilCardMove}
+              className="pp-foil-card relative bg-white p-8 border border-[#E2E8F0] overflow-hidden group flex items-center gap-5 lg:translate-y-4"
             >
               <BrandWatermark dark={false} className="absolute -right-8 -top-8 w-36 h-36" />
               <div className="w-14 h-14 rounded-full border border-[#00B8D9]/40 group-hover:bg-[#00B8D9] group-hover:text-white flex items-center justify-center text-[#2A92A9] shrink-0 transition-colors">
@@ -82,7 +80,8 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
               href={`https://maps.google.com/?q=${encodeURIComponent(address)}`}
               target="_blank"
               rel="noreferrer"
-              className="relative bg-white p-8 border border-[#E2E8F0] hover:border-[#00B8D9] transition-colors overflow-hidden group flex items-center gap-5"
+              onMouseMove={handleFoilCardMove}
+              className="pp-foil-card relative bg-white p-8 border border-[#E2E8F0] overflow-hidden group flex items-center gap-5"
             >
               <BrandWatermark dark={false} className="absolute -right-8 -top-8 w-36 h-36" />
               <div className="w-14 h-14 rounded-full border border-[#00B8D9]/40 group-hover:bg-[#00B8D9] group-hover:text-white flex items-center justify-center text-[#2A92A9] shrink-0 transition-colors">
@@ -111,7 +110,7 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
             {/* Quick Calculator Promo Card */}
             <a
               href="#calculator"
-              className="md:col-span-2 relative bg-[#0D141C] text-white p-8 border border-[#0D141C] hover:border-[#00B8D9] transition-colors overflow-hidden flex flex-wrap items-center justify-between gap-4 lg:translate-y-4"
+              className="md:col-span-2 pp-luxury-glass relative text-white p-8 overflow-hidden flex flex-wrap items-center justify-between gap-4 lg:translate-y-4"
             >
               <BrandWatermark dark className="absolute -right-6 -bottom-10 w-44 h-44" />
               <div className="relative z-10 flex items-center gap-4">
@@ -125,7 +124,7 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="relative z-10 px-5 py-3 bg-[#00B8D9] text-[#0D141C] text-xs font-bold uppercase tracking-wider">
+              <span className="pp-luxury-btn relative z-10 px-6 py-3 text-xs font-bold uppercase tracking-wider">
                 {tc.calcCardBtn}
               </span>
             </a>
@@ -133,9 +132,9 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
         </div>
       </section>
 
-      {/* Architectural Dark Footer (DNPA layout + PoligrafPlast Brand Identity) */}
-      <footer className="bg-[#0D141C] text-white border-t border-white/10 no-print">
-        <div className="max-w-[1440px] mx-auto px-6 md:px-14 lg:px-20 py-14">
+      {/* Architectural Dark Footer (ZERO Admin references!) */}
+      <footer className="bg-[#080D13] text-white border-t border-white/10 no-print">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-14 lg:px-20 py-16">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
             {/* Brand */}
             <div className="md:col-span-5">
@@ -143,12 +142,12 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
                 size="md"
                 subtitle={
                   lang === 'uk'
-                    ? 'ВИРОБНИК ГНУЧКОЇ УПАКОВКИ З ФЛЕКСОДРУКОМ'
-                    : 'ПРОИЗВОДИТЕЛЬ ГИБКОЙ УПАКОВКИ С ФЛЕКСОПЕЧАТЬЮ'
+                    ? settings.tagline_uk || 'ВИРОБНИК ГНУЧКОЇ УПАКОВКИ З ФЛЕКСОДРУКОМ'
+                    : settings.tagline_ru || 'ПРОИЗВОДИТЕЛЬ ГИБКОЙ УПАКОВКИ С ФЛЕКСОПЕЧАТЬЮ'
                 }
               />
               <p className="mt-6 text-xs text-white/50 max-w-sm leading-relaxed">
-                © {new Date().getFullYear()} POLIGRAFPLAST. {tf.rights}
+                © {new Date().getFullYear()} {settings.company_name || 'POLIGRAFPLAST'}. {tf.rights}
               </p>
             </div>
 
@@ -174,9 +173,9 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
               <p className="text-white/50 text-xs">{hours}</p>
             </div>
 
-            {/* Links + Vertical Scroll-to-Top Button (DNPA Signature) */}
+            {/* Links + Vertical Scroll-to-Top Button */}
             <div className="md:col-span-3 flex justify-between items-start gap-6">
-              <div className="space-y-2 text-sm">
+              <div className="space-y-2.5 text-sm">
                 <div className="text-xs font-bold uppercase tracking-[0.2em] text-white/80 mb-3">
                   {tf.linksTitle}
                 </div>
@@ -195,17 +194,8 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
                 <a href="#faq" className="block text-white/70 hover:text-[#3FDBFD]">
                   {nav.faq}
                 </a>
-                <button
-                  type="button"
-                  onClick={onOpenAdmin}
-                  className="inline-flex items-center gap-1.5 pt-2 text-xs text-white/55 hover:text-[#3FDBFD] cursor-pointer"
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>Admin Panel</span>
-                </button>
               </div>
 
-              {/* Vertical "нагору" + Circular Cyan Button */}
               <button
                 type="button"
                 onClick={scrollToTop}
@@ -215,7 +205,7 @@ export const ContactsAndFooter: React.FC<ContactsFooterProps> = ({
                 <span className="text-[11px] uppercase tracking-[0.2em] text-white/55 group-hover:text-[#3FDBFD] [writing-mode:vertical-rl] rotate-180">
                   {tf.scrollTop}
                 </span>
-                <span className="w-11 h-11 rounded-full bg-[#00B8D9] group-hover:bg-[#3FDBFD] text-[#0D141C] flex items-center justify-center transition-colors">
+                <span className="w-11 h-11 rounded-full bg-[#00B8D9] group-hover:bg-[#3FDBFD] text-[#0D141C] flex items-center justify-center transition-all shadow-lg shadow-[#00B8D9]/30 group-hover:-translate-y-1">
                   <ArrowUp className="w-5 h-5" />
                 </span>
               </button>

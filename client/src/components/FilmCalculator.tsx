@@ -16,9 +16,10 @@ import {
   Sparkles,
   Info,
 } from 'lucide-react';
-import { copy, tField } from '../i18n';
+import { tField } from '../i18n';
 import { api } from '../api';
 import { useToast } from './ToastProvider';
+import { useSiteCopy } from '../hooks/useContent';
 import type { CalcPrefill, CalcSnapshot, FilmMaterial, Lang, SiteSettings } from '../types';
 
 interface FilmCalculatorProps {
@@ -67,7 +68,7 @@ export const FilmCalculator: React.FC<FilmCalculatorProps> = ({
   prefill,
   onOrderWithCalc,
 }) => {
-  const t = copy[lang].calc;
+  const t = useSiteCopy(lang, settings).calc;
 
   const minOrderKg = Number(settings.min_order_kg || 50);
   const usdRate = Number(settings.usd_rate || 41.5);
@@ -1087,7 +1088,7 @@ export const FilmCalculator: React.FC<FilmCalculatorProps> = ({
               <button
                 type="button"
                 onClick={() => onOrderWithCalc(buildSnapshot(), linkedProduct)}
-                className="w-full py-4 bg-[#00B8D9] hover:bg-[#3FDBFD] text-[#0D141C] font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+                className="pp-luxury-btn w-full py-4 font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>{t.sendToOrder}</span>

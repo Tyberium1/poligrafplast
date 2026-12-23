@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Calculator, Layers, Ruler, Package, X, ArrowRight } from 'lucide-react';
-import { copy, tField } from '../i18n';
+import { tField } from '../i18n';
+import { useSiteCopy, handleFoilCardMove } from '../hooks/useContent';
 import { useEscapeKey, useScrollReveal } from '../hooks/useScrollReveal';
-import type { CalcPrefill, Lang, Product } from '../types';
+import type { CalcPrefill, Lang, Product, SiteSettings } from '../types';
 
 interface ProductCatalogProps {
   lang: Lang;
+  settings: SiteSettings;
   products: Product[];
   onPrefillCalculator: (prefill: CalcPrefill) => void;
   onOrderProduct: (productName: string) => void;
@@ -15,6 +17,7 @@ const CATEGORIES = ['all', 'pouches', 'rolls', 'food', 'nonfood'] as const;
 
 export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   lang,
+  settings,
   products,
   onPrefillCalculator,
   onOrderProduct,
@@ -23,7 +26,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const [selected, setSelected] = useState<Product | null>(null);
   const reveal = useScrollReveal();
   useEscapeKey(selected !== null, () => setSelected(null));
-  const t = copy[lang].catalog;
+  const t = useSiteCopy(lang, settings).catalog;
 
   const filtered =
     activeCat === 'all' ? products : products.filter((p) => p.category === activeCat);
@@ -41,7 +44,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   };
 
   return (
-    <section id="catalog" className="bg-[#F3F6F9] text-[#0D141C] py-20 lg:py-28">
+    <section id="catalog" className="bg-[#F2F6FA] text-[#0D141C] py-24 lg:py-32">
       <div
         ref={reveal.ref}
         className={`max-w-[1440px] mx-auto px-6 md:px-14 lg:px-20 pp-reveal ${
@@ -49,9 +52,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         }`}
       >
         {/* Editorial Split-Weight Heading */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div>
-            <h2 className="heading-display text-3xl sm:text-4xl lg:text-[44px] uppercase text-[#0D141C]">
+            <h2 className="heading-display text-3xl sm:text-4xl lg:text-[48px] uppercase text-[#0D141C]">
               <span className="font-bold">{t.titleBold}</span>{' '}
               <span className="font-light text-[#2A3748]">{t.titleLight}</span>
             </h2>
@@ -67,9 +70,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setActiveCat(cat)}
-                className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wider border transition-all duration-200 cursor-pointer ${
                   activeCat === cat
-                    ? 'bg-[#0D141C] text-white border-[#0D141C]'
+                    ? 'bg-[#0D141C] text-[#3FDBFD] border-[#0D141C] shadow-md'
                     : 'bg-white text-[#334155] border-[#D7DFE9] hover:border-[#2A92A9] hover:text-[#2A92A9]'
                 }`}
               >
@@ -79,10 +82,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           </div>
         </div>
 
-        {/* DNPA-Inspired Asymmetric Architectural Grid */}
+        {/* Luxury Asymmetric Architectural Grid with Foil Spotlight */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-7">
           {filtered.map((product, index) => {
-            // Subtle architectural asymmetry on desktop
             const colSpan =
               filtered.length >= 4 && index % 4 === 0
                 ? 'lg:col-span-7'
@@ -99,48 +101,49 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             return (
               <article
                 key={product.id}
-                className={`${colSpan} pp-product-card bg-white border border-[#E2E8F0] group flex flex-col justify-between overflow-hidden`}
+                onMouseMove={handleFoilCardMove}
+                className={`${colSpan} pp-foil-card pp-product-card bg-white border border-[#DFE6EF] group flex flex-col justify-between overflow-hidden`}
               >
                 <div>
                   <div
                     onClick={() => setSelected(product)}
-                    className="pp-product-card__sheen relative h-64 sm:h-72 bg-[#0D141C] overflow-hidden cursor-pointer"
+                    className="pp-product-card__sheen relative h-64 sm:h-76 bg-[#0D141C] overflow-hidden cursor-pointer"
                   >
                     <img
                       src={product.image_url}
                       alt={title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-700 ease-out"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0D141C]/80 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#080D13]/90 via-[#080D13]/20 to-transparent" />
 
                     {badge && (
-                      <span className="absolute top-4 left-4 px-3 py-1 bg-[#00B8D9] text-[#0D141C] text-[11px] font-bold uppercase tracking-wider">
+                      <span className="absolute top-4 left-4 px-3.5 py-1.5 bg-[#00B8D9] text-[#0D141C] text-[11px] font-bold uppercase tracking-wider shadow-lg">
                         {badge}
                       </span>
                     )}
 
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-white/90">
-                      <span className="font-mono bg-[#0D141C]/80 px-2.5 py-1 border border-white/15">
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-white/95">
+                      <span className="font-mono bg-[#080D13]/80 backdrop-blur-xs px-3 py-1 border border-white/15">
                         {product.materials_spec}
                       </span>
-                      <span className="font-mono bg-[#0D141C]/80 px-2.5 py-1 border border-white/15">
+                      <span className="font-mono bg-[#080D13]/80 backdrop-blur-xs px-3 py-1 border border-white/15 text-[#3FDBFD]">
                         {product.thickness_range}
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-6 sm:p-7">
+                  <div className="p-6 sm:p-8 relative z-10">
                     <h3
                       onClick={() => setSelected(product)}
-                      className="text-xl font-bold text-[#0D141C] group-hover:text-[#2A92A9] transition-colors cursor-pointer"
+                      className="text-xl sm:text-[22px] font-bold text-[#0D141C] group-hover:text-[#2A92A9] transition-colors cursor-pointer"
                     >
                       {title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#64748B] leading-relaxed">{subtitle}</p>
+                    <p className="mt-2.5 text-sm text-[#5E6C7E] leading-relaxed">{subtitle}</p>
                   </div>
                 </div>
 
-                <div className="px-6 sm:px-7 pb-6 pt-3 border-t border-[#EDF1F6] flex flex-wrap items-center justify-between gap-3">
+                <div className="px-6 sm:px-8 pb-6 pt-4 border-t border-[#EDF1F6] flex flex-wrap items-center justify-between gap-3 relative z-10">
                   <button
                     type="button"
                     onClick={() => handleCalcJump(product)}
@@ -153,10 +156,10 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelected(product)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#475569] hover:text-[#0D141C] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#475569] hover:text-[#0D141C] group/btn cursor-pointer"
                   >
                     <span>{t.detailsBtn}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
                   </button>
                 </div>
               </article>
@@ -167,8 +170,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
       {/* Product Specification Modal */}
       {selected && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-          <div className="bg-white text-[#0D141C] max-w-3xl w-full overflow-hidden border border-[#CBD5E1] shadow-2xl">
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="bg-white text-[#0D141C] max-w-3xl w-full overflow-hidden border border-[#CBD5E1] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="grid grid-cols-1 md:grid-cols-12">
               <div className="md:col-span-5 bg-[#0D141C] relative min-h-[240px]">
                 <img
@@ -230,7 +239,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCalcJump(selected)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#00B8D9] hover:bg-[#2A92A9] text-[#0D141C] hover:text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    className="pp-luxury-btn flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     <Calculator className="w-4 h-4" />
                     <span>{t.calcBtn}</span>

@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { copy, tField } from '../i18n';
-import type { FaqItem, Lang } from '../types';
+import { tField } from '../i18n';
+import { useSiteCopy } from '../hooks/useContent';
+import type { FaqItem, Lang, SiteSettings } from '../types';
 
 interface FaqProps {
   lang: Lang;
+  settings: SiteSettings;
   faqs: FaqItem[];
 }
 
-export const FaqSection: React.FC<FaqProps> = ({ lang, faqs }) => {
+export const FaqSection: React.FC<FaqProps> = ({ lang, settings, faqs }) => {
   const [openId, setOpenId] = useState<number | null>(faqs[0]?.id ?? null);
-  const t = copy[lang].faq;
+  const t = useSiteCopy(lang, settings).faq;
 
   return (
     <section id="faq" className="bg-[#F3F6F9] text-[#0D141C] py-20 lg:py-24">

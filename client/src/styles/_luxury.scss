@@ -1,0 +1,234 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// ============================================================================
+// LUXURY EDITORIAL VISUAL LAYER — Industrial Precision + High-Fashion Polish
+// ============================================================================
+
+// Subtle film-grain texture overlay for dark sections (adds tactile print feel)
+.pp-grain {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.038;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+    z-index: 1;
+  }
+}
+
+// Cinematic Hero Ambient Glows & Interactive Spotlight
+@keyframes orb-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+  }
+}
+
+.pp-hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  pointer-events: none;
+  animation: orb-float 14s ease-in-out infinite;
+}
+
+.pp-hero-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    680px circle at var(--mx, 65%) var(--my, 40%),
+    rgba(0, 184, 217, 0.16),
+    transparent 55%
+  );
+  transition: opacity 0.4s ease;
+}
+
+// Luxury gradient highlight for display words
+.pp-text-gradient {
+  background: linear-gradient(110deg, #ffffff 15%, #9cecff 55%, #00b8d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+// Glossy Foil-Reflection Spotlight Card (follows mouse like real laminated film!)
+.pp-foil-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.42s $ease-editorial,
+    border-color 0.32s ease,
+    box-shadow 0.42s $ease-editorial;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      380px circle at var(--cx, 50%) var(--cy, 50%),
+      rgba(63, 219, 253, 0.18),
+      transparent 60%
+    );
+    transition: opacity 0.35s ease;
+    z-index: 3;
+  }
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 26px 54px -20px rgba(8, 13, 19, 0.36),
+      0 0 0 1px rgba(0, 184, 217, 0.35);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+}
+
+// Luxury Dark Glass Card with subtle top specular hairline
+.pp-luxury-glass {
+  background: linear-gradient(180deg, rgba(22, 34, 48, 0.88) 0%, rgba(13, 20, 28, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px -24px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.32s ease, transform 0.38s $ease-editorial;
+
+  &:hover {
+    border-color: rgba(0, 184, 217, 0.45);
+    transform: translateY(-3px);
+  }
+}
+
+// Primary luminous cyan CTA button with diagonal glossy sweep
+.pp-luxury-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #00b8d9 0%, #3fdbfd 100%);
+  color: $color-obsidian;
+  box-shadow: 0 10px 30px -8px rgba(0, 184, 217, 0.55);
+  transition:
+    transform 0.25s $ease-snappy,
+    box-shadow 0.3s ease,
+    filter 0.25s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(
+      110deg,
+      transparent,
+      rgba(255, 255, 255, 0.55),
+      transparent
+    );
+    transition: left 0.65s $ease-editorial;
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px -8px rgba(63, 219, 253, 0.72);
+
+    &::after {
+      left: 140%;
+    }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Animated glowing pulse travelling along the 5-step production conveyor rail
+@keyframes conveyor-pulse {
+  0% {
+    left: -18%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 105%;
+    opacity: 0;
+  }
+}
+
+.pp-conveyor-rail {
+  position: relative;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 18%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #3fdbfd, transparent);
+    animation: conveyor-pulse 3.8s linear infinite;
+  }
+}
+
+// Rotating KPI accent ring
+@keyframes slow-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.pp-kpi-ring {
+  animation: slow-spin 22s linear infinite;
+  transform-origin: center;
+}
+
+// Smooth entrance for Hero elements on initial load
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pp-hero-enter {
+  opacity: 0;
+  animation: hero-rise 0.75s $ease-editorial forwards;
+}
+
+.pp-hero-enter-1 { animation-delay: 80ms; }
+.pp-hero-enter-2 { animation-delay: 180ms; }
+.pp-hero-enter-3 { animation-delay: 290ms; }
+.pp-hero-enter-4 { animation-delay: 420ms; }
+.pp-hero-enter-5 { animation-delay: 540ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-hero-orb,
+  .pp-conveyor-rail::after,
+  .pp-kpi-ring,
+  .pp-hero-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -112,11 +112,13 @@ const uploadLimiter = createRateLimiter(db, {
 
 app.use('/api', globalApiLimiter);
 
-// Tight default JSON body limit (64kb) everywhere except dedicated upload endpoint (3mb)
+// Tight default JSON body limit (64kb) everywhere except settings (256kb) & upload (3mb)
 const defaultJsonParser = express.json({ limit: '64kb' });
+const settingsJsonParser = express.json({ limit: '256kb' });
 const uploadJsonParser = express.json({ limit: '3mb' });
 app.use((req, res, next) => {
   if (req.path === '/api/admin/upload') return next();
+  if (req.path === '/api/admin/settings') return settingsJsonParser(req, res, next);
   return defaultJsonParser(req, res, next);
 });
 
@@ -737,6 +739,37 @@ app.post('/api/admin/faqs', requireAdminAuth, (req, res) => {
   res.status(201).json({ faq: created });
 });
 
+app.put('/api/admin/faqs/:id', requireAdminAuth, (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Некоректний ID' });
+  const existing = db.prepare('SELECT * FROM faqs WHERE id = ?').get(id);
+  if (!existing) return res.status(404).json({ error: 'FAQ не знайдено' });
+
+  const f = req.body || {};
+  if (
+    hasXssPayload(f.question_uk) ||
+    hasXssPayload(f.question_ru) ||
+    hasXssPayload(f.answer_uk) ||
+    hasXssPayload(f.answer_ru)
+  ) {
+    logSecurityEvent(db, req, 'VALIDATION_XSS_ATTEMPT', 'high', 'XSS payload in FAQ update');
+    return res.status(400).json({ error: 'Заборонені HTML-теги або скрипти' });
+  }
+  db.prepare(
+    'UPDATE faqs SET question_uk = ?, question_ru = ?, answer_uk = ?, answer_ru = ?, sort_order = ?, is_active = ? WHERE id = ?'
+  ).run(
+    sanitizeText(f.question_uk ?? existing.question_uk, 300),
+    sanitizeText(f.question_ru ?? existing.question_ru, 300),
+    sanitizeText(f.answer_uk ?? existing.answer_uk, 2000),
+    sanitizeText(f.answer_ru ?? existing.answer_ru, 2000),
+    Number(f.sort_order ?? existing.sort_order),
+    f.is_active !== undefined ? (f.is_active ? 1 : 0) : existing.is_active,
+    id
+  );
+  const updated = db.prepare('SELECT * FROM faqs WHERE id = ?').get(id);
+  res.json({ faq: updated });
+});
+
 app.delete('/api/admin/faqs/:id', requireAdminAuth, (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Некоректний ID' });
@@ -765,6 +798,11 @@ const ALLOWED_SETTING_KEYS = new Set([
   'kpi_stats',
   'telegram_handle',
   'viber_phone',
+  'content_overrides_uk',
+  'content_overrides_ru',
+  'testimonials_json',
+  'industries_json',
+  'production_pillars_json',
 ]);
 
 app.get('/api/admin/settings', requireAdminAuth, (_req, res) => {
@@ -776,6 +814,16 @@ app.put('/api/admin/settings', requireAdminAuth, (req, res) => {
   const upsert = db.prepare(
     'INSERT INTO site_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
   );
+  const JSON_BIG_KEYS = new Set([
+    'content_overrides_uk',
+    'content_overrides_ru',
+    'testimonials_json',
+    'industries_json',
+    'production_pillars_json',
+    'kpi_stats',
+    'hero_phrases_uk',
+    'hero_phrases_ru',
+  ]);
   for (const [k, v] of Object.entries(updates)) {
     if (!ALLOWED_SETTING_KEYS.has(k)) continue;
     const rawStr = typeof v === 'string' ? v : JSON.stringify(v);
@@ -783,7 +831,16 @@ app.put('/api/admin/settings', requireAdminAuth, (req, res) => {
       logSecurityEvent(db, req, 'VALIDATION_XSS_ATTEMPT', 'high', `XSS payload in setting "${k}"`);
       return res.status(400).json({ error: `Заборонені символи в полі ${k}` });
     }
-    upsert.run(k, sanitizeText(rawStr, 2000));
+    if (JSON_BIG_KEYS.has(k)) {
+      try {
+        JSON.parse(rawStr);
+      } catch {
+        return res.status(400).json({ error: `Некоректний JSON у полі ${k}` });
+      }
+      upsert.run(k, rawStr.slice(0, 120_000));
+    } else {
+      upsert.run(k, sanitizeText(rawStr, 2000));
+    }
   }
   res.json({ settings: getSettingsMap() });
 });

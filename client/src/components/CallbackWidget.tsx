@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { PhoneCall, X, CheckCircle2 } from 'lucide-react';
-import { copy } from '../i18n';
+import { useSiteCopy } from '../hooks/useContent';
 import { api } from '../api';
-import type { Lang } from '../types';
+import type { Lang, SiteSettings } from '../types';
 
-export const CallbackWidget: React.FC<{ lang: Lang }> = ({ lang }) => {
-  const t = copy[lang].callback;
+export const CallbackWidget: React.FC<{ lang: Lang; settings: SiteSettings }> = ({
+  lang,
+  settings,
+}) => {
+  const t = useSiteCopy(lang, settings).callback;
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState('+380 ');
   const [calling, setCalling] = useState(false);

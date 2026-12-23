@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft, ArrowRight, Quote, Maximize2, X, Calculator } from 'lucide-react';
 import { useEscapeKey, useScrollReveal } from '../hooks/useScrollReveal';
-import type { CalcPrefill, Lang } from '../types';
+import type { CalcPrefill, Lang, SiteSettings } from '../types';
 
 interface Props {
   lang: Lang;
+  settings: SiteSettings;
   onPrefillCalculator: (prefill: CalcPrefill) => void;
 }
 
@@ -106,15 +107,42 @@ const TESTIMONIALS = [
   },
 ];
 
-export const IndustriesAndTestimonials: React.FC<Props> = ({ lang, onPrefillCalculator }) => {
+export const IndustriesAndTestimonials: React.FC<Props> = ({
+  lang,
+  settings,
+  onPrefillCalculator,
+}) => {
   const [slide, setSlide] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const reveal = useScrollReveal();
 
   useEscapeKey(lightboxIdx !== null, () => setLightboxIdx(null));
 
-  const industries = INDUSTRIES[lang];
-  const current = TESTIMONIALS[slide];
+  const industries = useMemo<string[]>(() => {
+    if (settings.industries_json) {
+      try {
+        const parsed = JSON.parse(settings.industries_json);
+        if (parsed && Array.isArray(parsed[lang]) && parsed[lang].length > 0) return parsed[lang];
+      } catch {
+        // fallback
+      }
+    }
+    return INDUSTRIES[lang];
+  }, [settings.industries_json, lang]);
+
+  const testimonials = useMemo(() => {
+    if (settings.testimonials_json) {
+      try {
+        const parsed = JSON.parse(settings.testimonials_json);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch {
+        // fallback
+      }
+    }
+    return TESTIMONIALS;
+  }, [settings.testimonials_json]);
+
+  const current = testimonials[slide % testimonials.length] || TESTIMONIALS[0];
 
   const handleJumpCalc = (sample: (typeof PORTFOLIO_SAMPLES)[number]) => {
     setLightboxIdx(null);
@@ -221,7 +249,7 @@ export const IndustriesAndTestimonials: React.FC<Props> = ({ lang, onPrefillCalc
               <button
                 type="button"
                 aria-label="Previous testimonial"
-                onClick={() => setSlide((s) => (s - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)}
+                onClick={() => setSlide((s) => (s - 1 + testimonials.length) % testimonials.length)}
                 className="w-11 h-11 rounded-full border border-white/25 hover:border-[#00B8D9] hover:bg-[#00B8D9] hover:text-[#0D141C] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -229,13 +257,13 @@ export const IndustriesAndTestimonials: React.FC<Props> = ({ lang, onPrefillCalc
               <button
                 type="button"
                 aria-label="Next testimonial"
-                onClick={() => setSlide((s) => (s + 1) % TESTIMONIALS.length)}
+                onClick={() => setSlide((s) => (s + 1) % testimonials.length)}
                 className="w-11 h-11 rounded-full border border-white/25 hover:border-[#00B8D9] hover:bg-[#00B8D9] hover:text-[#0D141C] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4" />
               </button>
               <div className="flex items-center gap-2 ml-3">
-                {TESTIMONIALS.map((_, i) => (
+                {testimonials.map((_: unknown, i: number) => (
                   <button
                     key={i}
                     type="button"

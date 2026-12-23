@@ -149,6 +149,8 @@ export const api = {
   getFaqs: () => request<{ faqs: FaqItem[] }>('/api/admin/faqs'),
   createFaq: (data: Partial<FaqItem>) =>
     request<{ faq: FaqItem }>('/api/admin/faqs', { method: 'POST', body: JSON.stringify(data) }),
+  updateFaq: (id: number, data: Partial<FaqItem>) =>
+    request<{ faq: FaqItem }>(`/api/admin/faqs/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteFaq: (id: number) =>
     request<{ ok: boolean }>(`/api/admin/faqs/${id}`, { method: 'DELETE' }),
 

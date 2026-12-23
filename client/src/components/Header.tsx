@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Phone, Shield, Calculator } from 'lucide-react';
+import { Menu, X, Phone, Calculator } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
-import { copy } from '../i18n';
+import { useSiteCopy } from '../hooks/useContent';
 import { useEscapeKey } from '../hooks/useScrollReveal';
 import type { Lang, SiteSettings } from '../types';
 
@@ -10,7 +10,6 @@ interface HeaderProps {
   setLang: (l: Lang) => void;
   settings: SiteSettings;
   onOpenQuote: () => void;
-  onOpenAdmin: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -18,17 +17,16 @@ export const Header: React.FC<HeaderProps> = ({
   setLang,
   settings,
   onOpenQuote,
-  onOpenAdmin,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   useEscapeKey(drawerOpen, () => setDrawerOpen(false));
-  const t = copy[lang].nav;
+  const t = useSiteCopy(lang, settings).nav;
   const phone = settings.phone || '+38 068 397-74-82';
   const phoneHref = `tel:${phone.replace(/[^+\d]/g, '')}`;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 36);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -45,43 +43,48 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 h-20 transition-all duration-300 border-b border-white/15 no-print ${
-          scrolled ? 'bg-[#0D141C]/95 backdrop-blur-md shadow-lg shadow-black/30' : 'bg-[#0D141C]/75 backdrop-blur-sm'
+        className={`fixed top-0 left-0 right-0 z-50 h-20 transition-all duration-500 border-b no-print ${
+          scrolled
+            ? 'bg-[#080D13]/92 backdrop-blur-xl border-white/15 shadow-2xl shadow-black/50'
+            : 'bg-[#0D141C]/55 backdrop-blur-md border-white/10'
         }`}
       >
-        <div className="h-full max-w-[1600px] mx-auto flex items-center justify-between pl-5 md:pl-8 pr-0">
-          {/* Logo */}
+        <div className="h-full max-w-[1640px] mx-auto flex items-center justify-between pl-5 md:pl-9 pr-0">
+          {/* Brand Logo */}
           <a href="#hero" className="shrink-0" aria-label="PoligrafPlast Home">
             <BrandLogo size="sm" />
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center gap-7 ml-8">
+          <nav className="hidden xl:flex items-center gap-8 ml-10">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className={`text-[13px] font-medium tracking-wide transition-colors flex items-center gap-1.5 ${
+                className={`relative text-[13px] font-medium tracking-wide transition-colors flex items-center gap-1.5 py-1 group ${
                   item.highlight
                     ? 'text-[#3FDBFD] hover:text-white'
-                    : 'text-white/85 hover:text-[#3FDBFD]'
+                    : 'text-white/80 hover:text-white'
                 }`}
               >
                 {item.highlight && <Calculator className="w-3.5 h-3.5" />}
-                {item.label}
+                <span>{item.label}</span>
+                <span className="absolute left-0 bottom-0 h-[1.5px] w-0 bg-[#00B8D9] transition-all duration-300 group-hover:w-full" />
               </a>
             ))}
           </nav>
 
-          {/* Right Controls + Flush Architectural CTA Block */}
+          {/* Right Controls + Flush Architectural CTA (ZERO Admin button visible to public!) */}
           <div className="flex items-center h-full ml-auto">
             {/* Language Switcher */}
-            <div className="hidden sm:flex items-center gap-1 mr-4 lg:mr-6 text-xs font-bold tracking-wider">
+            <div className="hidden sm:flex items-center gap-1 mr-5 lg:mr-7 text-xs font-bold tracking-wider">
               <button
                 type="button"
                 onClick={() => setLang('uk')}
                 className={`px-2 py-1 transition-colors cursor-pointer ${
-                  lang === 'uk' ? 'text-[#3FDBFD] border-b-2 border-[#00B8D9]' : 'text-white/55 hover:text-white'
+                  lang === 'uk'
+                    ? 'text-[#3FDBFD] border-b-2 border-[#00B8D9]'
+                    : 'text-white/50 hover:text-white'
                 }`}
               >
                 UA
@@ -91,7 +94,9 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => setLang('ru')}
                 className={`px-2 py-1 transition-colors cursor-pointer ${
-                  lang === 'ru' ? 'text-[#3FDBFD] border-b-2 border-[#00B8D9]' : 'text-white/55 hover:text-white'
+                  lang === 'ru'
+                    ? 'text-[#3FDBFD] border-b-2 border-[#00B8D9]'
+                    : 'text-white/50 hover:text-white'
                 }`}
               >
                 RU
@@ -101,28 +106,17 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Phone */}
             <a
               href={phoneHref}
-              className="hidden md:flex items-center gap-2 text-sm font-medium text-white hover:text-[#3FDBFD] transition-colors mr-5"
+              className="hidden md:flex items-center gap-2 text-sm font-medium text-white/95 hover:text-[#3FDBFD] transition-colors mr-6 font-mono tracking-tight"
             >
               <Phone className="w-3.5 h-3.5 text-[#00B8D9]" />
               <span>{phone}</span>
             </a>
 
-            {/* Admin Portal Button */}
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              title="Admin Panel"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 mr-4 border border-white/20 text-[11px] uppercase tracking-wider text-white/80 hover:border-[#00B8D9] hover:text-[#3FDBFD] transition-colors cursor-pointer"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>{t.admin}</span>
-            </button>
-
-            {/* Flush Top-Right Architectural White CTA (DNPA signature -> PoligrafPlast Cyan Sweep) */}
+            {/* Flush Top-Right Architectural White CTA with Cyan Sweep */}
             <button
               type="button"
               onClick={onOpenQuote}
-              className="pp-header-cta hidden md:flex items-center justify-center h-full px-7 lg:px-9 bg-white text-[#0D141C] text-xs font-bold tracking-[0.14em] uppercase border-l border-white/15 cursor-pointer shrink-0"
+              className="pp-header-cta hidden md:flex items-center justify-center h-full px-8 lg:px-10 bg-white text-[#0D141C] text-xs font-bold tracking-[0.16em] uppercase border-l border-white/15 cursor-pointer shrink-0"
             >
               {t.cta}
             </button>
@@ -140,14 +134,14 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </header>
 
-      {/* Slide-out Architectural Drawer */}
+      {/* Slide-out Architectural Drawer (no Admin links exposed) */}
       {drawerOpen && (
         <div className="fixed inset-0 z-[60] flex justify-end no-print">
           <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-xs"
+            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative w-full max-w-sm bg-[#0D141C] border-l border-white/15 h-full flex flex-col justify-between p-8 overflow-y-auto">
+          <aside className="relative w-full max-w-sm bg-[#0A1017] border-l border-white/15 h-full flex flex-col justify-between p-8 overflow-y-auto shadow-2xl">
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-white/10">
                 <BrandLogo size="sm" />
@@ -200,24 +194,13 @@ export const Header: React.FC<HeaderProps> = ({
                     {item.highlight && <Calculator className="w-4 h-4" />}
                   </a>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    onOpenAdmin();
-                  }}
-                  className="py-3.5 text-left text-base font-medium text-white/75 hover:text-[#3FDBFD] border-b border-white/10 flex items-center justify-between cursor-pointer"
-                >
-                  <span>{t.admin} Panel</span>
-                  <Shield className="w-4 h-4" />
-                </button>
               </nav>
             </div>
 
             <div className="pt-8 space-y-4">
               <a
                 href={phoneHref}
-                className="flex items-center gap-3 text-lg font-bold text-white hover:text-[#3FDBFD]"
+                className="flex items-center gap-3 text-lg font-bold font-mono text-white hover:text-[#3FDBFD]"
               >
                 <Phone className="w-5 h-5 text-[#00B8D9]" />
                 {phone}
@@ -228,7 +211,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setDrawerOpen(false);
                   onOpenQuote();
                 }}
-                className="w-full py-4 bg-[#00B8D9] hover:bg-[#2A92A9] text-[#0D141C] hover:text-white font-bold text-xs tracking-[0.16em] uppercase transition-colors cursor-pointer"
+                className="pp-luxury-btn w-full py-4 font-bold text-xs tracking-[0.16em] uppercase cursor-pointer"
               >
                 {t.cta}
               </button>

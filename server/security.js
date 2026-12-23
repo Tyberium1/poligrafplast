@@ -110,7 +110,11 @@ export function securityHeaders(req, res, next) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
 
-  if (req.path.startsWith('/api/admin') || req.path.startsWith('/admin')) {
+  if (
+    req.path.startsWith('/api/admin') ||
+    req.path.startsWith('/admin') ||
+    req.path.startsWith('/pp-manage-9x4k')
+  ) {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }

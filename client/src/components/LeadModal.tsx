@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, Calculator } from 'lucide-react';
-import { copy } from '../i18n';
 import { api } from '../api';
 import { useEscapeKey } from '../hooks/useScrollReveal';
+import { useSiteCopy } from '../hooks/useContent';
 import { useToast } from './ToastProvider';
-import type { CalcSnapshot, Lang } from '../types';
+import type { CalcSnapshot, Lang, SiteSettings } from '../types';
 
 interface LeadModalProps {
   open: boolean;
   onClose: () => void;
   lang: Lang;
+  settings: SiteSettings;
   attachedCalc: CalcSnapshot | null;
   productName?: string;
 }
@@ -18,10 +19,11 @@ export const LeadModal: React.FC<LeadModalProps> = ({
   open,
   onClose,
   lang,
+  settings,
   attachedCalc,
   productName = '',
 }) => {
-  const t = copy[lang].modal;
+  const t = useSiteCopy(lang, settings).modal;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+380 ');
   const [company, setCompany] = useState('');

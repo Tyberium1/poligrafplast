@@ -16,8 +16,12 @@ import { useScrollProgress } from './hooks/useScrollReveal';
 import { api } from './api';
 import type { BootstrapData, CalcPrefill, CalcSnapshot, Lang } from './types';
 
+// Hidden secret URL for Admin Panel (invisible to normal visitors; /admin stays unexposed!)
+const SECRET_ADMIN_PATH = '/pp-manage-9x4k';
+
 function isPathAdmin() {
-  return window.location.pathname.startsWith('/admin');
+  const p = window.location.pathname.replace(/\/+$/, '');
+  return p === SECRET_ADMIN_PATH || p.startsWith(`${SECRET_ADMIN_PATH}/`);
 }
 
 export default function App() {
@@ -55,11 +59,19 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigateAdmin = () => {
-    window.history.pushState({}, '', '/admin');
-    setIsAdminRoute(true);
-    window.scrollTo(0, 0);
-  };
+  // Hidden owner shortcut: Ctrl + Shift + Alt + A opens the secret Admin route
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.altKey && (e.key === 'A' || e.key === 'a' || e.key === 'Ф' || e.key === 'ф')) {
+        e.preventDefault();
+        window.history.pushState({}, '', SECRET_ADMIN_PATH);
+        setIsAdminRoute(true);
+        window.scrollTo(0, 0);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const navigateHome = () => {
     window.history.pushState({}, '', '/');
@@ -91,7 +103,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0D141C]">
+    <div className="min-h-screen flex flex-col bg-[#080D13]">
       <div
         className="pp-scroll-progress no-print"
         style={{ width: '100%', transform: `scaleX(${scrollProgress})` }}
@@ -101,16 +113,16 @@ export default function App() {
         setLang={setLang}
         settings={data.settings}
         onOpenQuote={openPlainQuote}
-        onOpenAdmin={navigateAdmin}
       />
 
       <main className="flex-1">
         <Hero lang={lang} settings={data.settings} onOpenQuote={openPlainQuote} />
 
-        <AboutAndAdvantages lang={lang} onOpenQuote={openPlainQuote} />
+        <AboutAndAdvantages lang={lang} settings={data.settings} onOpenQuote={openPlainQuote} />
 
         <ProductCatalog
           lang={lang}
+          settings={data.settings}
           products={data.products}
           onPrefillCalculator={(pre) => setCalcPrefill({ ...pre })}
           onOrderProduct={openProductQuote}
@@ -124,30 +136,28 @@ export default function App() {
           onOrderWithCalc={openCalcQuote}
         />
 
-        <ProductionSection lang={lang} />
+        <ProductionSection lang={lang} settings={data.settings} />
 
         <IndustriesAndTestimonials
           lang={lang}
+          settings={data.settings}
           onPrefillCalculator={(pre) => setCalcPrefill({ ...pre })}
         />
 
-        <UrgentQuoteBanner lang={lang} />
+        <UrgentQuoteBanner lang={lang} settings={data.settings} />
 
-        <FaqSection lang={lang} faqs={data.faqs} />
+        <FaqSection lang={lang} settings={data.settings} faqs={data.faqs} />
 
-        <ContactsAndFooter
-          lang={lang}
-          settings={data.settings}
-          onOpenAdmin={navigateAdmin}
-        />
+        <ContactsAndFooter lang={lang} settings={data.settings} />
       </main>
 
-      <CallbackWidget lang={lang} />
+      <CallbackWidget lang={lang} settings={data.settings} />
 
       <LeadModal
         open={quoteModalOpen}
         onClose={() => setQuoteModalOpen(false)}
         lang={lang}
+        settings={data.settings}
         attachedCalc={attachedCalc}
         productName={modalProductName}
       />

@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2 } from 'lucide-react';
 import { BrandWatermark } from './BrandLogo';
-import { copy } from '../i18n';
+import { useSiteCopy } from '../hooks/useContent';
 import { api } from '../api';
-import type { Lang } from '../types';
+import type { Lang, SiteSettings } from '../types';
 
-export const UrgentQuoteBanner: React.FC<{ lang: Lang }> = ({ lang }) => {
-  const t = copy[lang].urgent;
+export const UrgentQuoteBanner: React.FC<{ lang: Lang; settings: SiteSettings }> = ({
+  lang,
+  settings,
+}) => {
+  const t = useSiteCopy(lang, settings).urgent;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+380 ');
   const [message, setMessage] = useState('');
@@ -85,7 +88,7 @@ export const UrgentQuoteBanner: React.FC<{ lang: Lang }> = ({ lang }) => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex items-center gap-2.5 px-8 py-4 bg-[#00B8D9] hover:bg-[#3FDBFD] text-[#0D141C] font-bold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer disabled:opacity-50"
+                    className="pp-luxury-btn inline-flex items-center gap-2.5 px-8 py-4 font-bold text-xs uppercase tracking-[0.16em] cursor-pointer disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" />
                     <span>{loading ? '...' : t.submit}</span>

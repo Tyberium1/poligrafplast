@@ -1,0 +1,51 @@
+@use 'tokens' as *;
+
+// Subtle millimeter architectural grid background (for Hero & Engineering Calculator)
+@mixin blueprint-grid($line-color: rgba(42, 146, 169, 0.08), $size: 28px) {
+  background-image:
+    linear-gradient(to right, $line-color 1px, transparent 1px),
+    linear-gradient(to bottom, $line-color 1px, transparent 1px);
+  background-size: $size $size;
+}
+
+// Editorial sweep-fill button hover (tactile, human-crafted micro-interaction)
+@mixin sweep-button($fill-color: $color-cyan-accent, $hover-ink: $color-obsidian) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.32s $ease-editorial, border-color 0.32s $ease-editorial;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: $fill-color;
+    transform: translateX(-101%);
+    transition: transform 0.38s $ease-editorial;
+    z-index: -1;
+  }
+
+  &:hover {
+    color: $hover-ink;
+    border-color: $fill-color;
+
+    &::before {
+      transform: translateX(0);
+    }
+  }
+}
+
+// Accessible keyboard focus ring
+@mixin focus-ring($ring-color: $color-cyan-accent) {
+  &:focus-visible {
+    outline: 2px solid $ring-color;
+    outline-offset: 2px;
+  }
+}
+
+// Glass panel on dark surfaces
+@mixin dark-glass($opacity: 0.78) {
+  background: rgba(13, 20, 28, $opacity);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}

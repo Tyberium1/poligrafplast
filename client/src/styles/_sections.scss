@@ -1,0 +1,132 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Top reading progress hairline
+.pp-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, $color-teal-brand, $color-cyan-glow);
+  z-index: $z-progress;
+  transform-origin: left center;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(63, 219, 253, 0.65);
+}
+
+// Editorial typography helpers
+.heading-display {
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+}
+
+// Header CTA sweep
+.pp-header-cta {
+  @include sweep-button($color-cyan-accent, $color-obsidian);
+  @include focus-ring($color-cyan-glow);
+}
+
+.pp-outline-cta {
+  @include sweep-button($color-cyan-accent, $color-obsidian);
+  @include focus-ring($color-cyan-glow);
+}
+
+// Hero architectural mesh & sheen
+.pp-hero-grid {
+  @include blueprint-grid(rgba(255, 255, 255, 0.035), 48px);
+}
+
+// Product Catalog Card Polish (subtle metallic sheen on hover)
+.pp-product-card {
+  position: relative;
+  transition:
+    border-color 0.3s $ease-editorial,
+    transform 0.38s $ease-editorial,
+    box-shadow 0.38s $ease-editorial;
+
+  &:hover {
+    border-color: $color-teal-brand;
+    transform: translateY(-4px);
+    box-shadow: 0 22px 44px -18px rgba(13, 20, 28, 0.22);
+
+    .pp-product-card__sheen::after {
+      animation: shimmer-sweep 0.9s $ease-editorial;
+    }
+  }
+
+  &__sheen {
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.16),
+        transparent
+      );
+      transform: translateX(-140%) skewX(-18deg);
+      pointer-events: none;
+    }
+  }
+}
+
+// Modernized Diamond/Showcase Portfolio Gallery (pays tribute to poligrafplast.com/blank-3 without Wix bugs!)
+.pp-portfolio-tile {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.3s ease, transform 0.4s $ease-editorial;
+
+  img {
+    transition: transform 0.65s $ease-editorial, filter 0.4s ease;
+    filter: saturate(0.92) contrast(1.04);
+  }
+
+  &:hover {
+    border-color: $color-cyan-accent;
+    transform: translateY(-3px);
+
+    img {
+      transform: scale(1.07);
+      filter: saturate(1.08) contrast(1.06);
+    }
+
+    .pp-portfolio-tile__overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  &__overlay {
+    background: linear-gradient(180deg, transparent 15%, rgba(8, 13, 19, 0.92) 100%);
+    opacity: 0.88;
+    transition: opacity 0.3s ease, transform 0.35s $ease-editorial;
+  }
+}
+
+// Industry Ticker / Partner Marquee Strip
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.pp-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+
+  &__track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 34s linear infinite;
+
+    &:hover {
+      animation-play-state: paused;
+    }
+  }
+}

@@ -1,0 +1,93 @@
+@use 'tokens' as *;
+
+@keyframes blink-cursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.68; }
+  100% { transform: scale(1.62); opacity: 0; }
+}
+
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cursor-blink {
+  animation: blink-cursor 0.9s infinite;
+}
+
+.callback-pulse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid $color-cyan-accent;
+  animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+// Scroll-reveal system (graceful, fast, respects reduced motion)
+.pp-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.65s $ease-editorial,
+    transform 0.65s $ease-editorial;
+  will-change: opacity, transform;
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@for $i from 1 through 6 {
+  .pp-delay-#{$i} {
+    transition-delay: #{$i * 75}ms;
+  }
+}
+
+// Smooth CSS Grid Accordion (no jarring height jump)
+.pp-accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s $ease-editorial, opacity 0.28s ease;
+  opacity: 0;
+
+  > div {
+    overflow: hidden;
+  }
+
+  &.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.pp-toast-enter {
+  animation: toast-slide-in 0.28s $ease-snappy forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .pp-accordion-body {
+    transition: none;
+  }
+}

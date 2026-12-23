@@ -40,7 +40,7 @@ const KpiRingBadge: React.FC<{ stat: KpiStat; lang: Lang }> = ({ stat, lang }) =
             </linearGradient>
           </defs>
         </svg>
-        <span className="text-lg md:text-2xl font-bold text-white tracking-tight font-mono">
+        <span className="text-sm md:text-lg font-bold text-white tracking-tight font-mono text-center leading-tight px-2">
           {animatedVal}
         </span>
       </div>
